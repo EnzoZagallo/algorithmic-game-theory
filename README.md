@@ -33,10 +33,11 @@ $$
 Raw game trees blow up fast because different move orders often reach the exact same board. By turning every state into a clean **identifier representation** (like sorted tuples `tuple[int, ...]` for Nim piles or `tuple[tuple[int, ...], ...]` for 2D grids) and decorating the evaluator with `@lru_cache(maxsize=None)`, equivalent subtrees merge into a single node with $\mathcal{O}(1)$ lookups.
 
 ### Strategic-Form (Normal-Form) Games
-In simultaneous-move games (Problem Set 2), players choose strategies at the same time and payoffs are mapped in dictionaries from action-profile tuples $(s_1, \dots, s_n)$ to payoff tuples $(u_1, \dots, u_n)$:
+In simultaneous-move games (Problem Sets 2 & 3), players choose strategies at the same time and payoffs are mapped in dictionaries from action-profile tuples $(s_1, \dots, s_n)$ to payoff tuples $(u_1, \dots, u_n)$:
 - **Beliefs & Best Responses ($BR_i(\theta_{-i})$):** Weighting payoffs across an opponent's probability distribution $\theta_{-i}$ to find the set of actions that maximize expected utility.
 - **Iterated Elimination of Dominated Strategies (IEDS / IEWDS):** Dynamically narrowing active strategy lists by removing actions that are strictly ($>$) or weakly ($\ge$ everywhere, $>$ somewhere) beaten by another pure or mixed strategy across all surviving opponent actions.
 - **Pure Nash Equilibrium (PNE):** Action profiles where every player is simultaneously playing a best response to the others (no player can strictly gain by deviating alone).
+- **Mixed Strategy Nash Equilibrium & Support Enumeration:** For finite non-degenerate 2-player games, guessing equal-sized supports `(I, J)` and applying the **Indifference Principle** turns equilibrium search into exact linear systems `Ax = b` (solved over `fractions.Fraction`), followed by strict positivity and outside-support best-response checks.
 
 ---
 
@@ -49,20 +50,25 @@ algorithmic-game-theory/
 ├── docs/
 │   ├── Problem_Set_1_WS2627.pdf        # Problem Set 1 sheet
 │   ├── Problem_Set_2_WS2627.pdf        # Problem Set 2 sheet
+│   ├── Problem_Set_3_WS2627.pdf        # Problem Set 3 sheet
 │   └── lectures/                       # Lecture notes and supplementary materials
 ├── core_solvers/                       
 │   ├── backward_induction.py           # Reusable backward-induction helper (impartial games)
-│   └── normal_form.py                  # Reusable strategic-form game helpers (IEDS, BR, Nash)
+│   ├── normal_form.py                  # Reusable strategic-form game helpers (BR, Pure Nash)
+│   └── mixed_nash.py                   # Reusable 2-player Mixed Nash solver (Support Enumeration)
 ├── problem_set_01/
 │   ├── README.md                       # Thought process, catches & proofs for PS1
 │   ├── misere_nim_solver.py            # Solver for Problem 1 (4-pile Nim)
 │   └── chomp_solver.py                 # Solver for Problem 2 (Chomp 2D grid)
-└── problem_set_02/
-    ├── README.md                       # Thought process, catches & solutions for PS2
-    ├── p1_cournot_duopoly.py           # Problem 1: Quantity duopoly & IEDS
-    ├── p2_beliefs_best_responses.py    # Problem 2: Expected payoffs & best responses
-    ├── p3_dominance_nash.py            # Problem 3: IEDS, IEWDS (mixed) & Pure Nash
-    └── p4_student_initiative.py        # Problem 4: 3-player game IEDS & Pure Nash
+├── problem_set_02/
+│   ├── README.md                       # Thought process, catches & solutions for PS2
+│   ├── p1_cournot_duopoly.py           # Problem 1: Quantity duopoly & IEDS
+│   ├── p2_beliefs_best_responses.py    # Problem 2: Expected payoffs & best responses
+│   ├── p3_dominance_nash.py            # Problem 3: IEDS, IEWDS (mixed) & Pure Nash
+│   └── p4_student_initiative.py        # Problem 4: 3-player game IEDS & Pure Nash
+└── problem_set_03/
+    ├── README.md                       # Support Enumeration thought process, conditions & limits
+    └── mixed_nash_demo.py              # Demo & boundary tests for the modular MSNE solver
 ```
 
 ---
@@ -81,4 +87,7 @@ python -m problem_set_02.p1_cournot_duopoly
 python -m problem_set_02.p2_beliefs_best_responses
 python -m problem_set_02.p3_dominance_nash
 python -m problem_set_02.p4_student_initiative
+
+# Problem Set 03: Mixed Nash Equilibrium Support Enumeration Demo
+python -m problem_set_03.mixed_nash_demo
 ```
